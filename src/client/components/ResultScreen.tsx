@@ -10,9 +10,10 @@ import {
   MAX_DAILY_SCORE,
   QUESTIONS_PER_DAY,
 } from '../../shared/game';
-import { fetchLeaderboard, postShareComment } from '../lib/api';
+import { fetchLeaderboard, postShareComment, postSubscribe } from '../lib/api';
 import { copyText } from '../lib/clipboard';
 import { rankLabel } from '../lib/format';
+import { reportInteraction } from '../lib/telemetry';
 import { Confetti } from './Confetti';
 import { Countdown } from './Countdown';
 import { SnooMark } from './SnooMark';
@@ -40,6 +41,9 @@ export const ResultScreen = ({
   onViewYesterday,
 }: ResultScreenProps) => {
   const [sharing, setSharing] = useState(false);
+  const [shared, setShared] = useState(false);
+  const [subscribing, setSubscribing] = useState(false);
+  const [subscribed, setSubscribed] = useState(false);
   const [miniBoard, setMiniBoard] = useState<LeaderboardResponse | undefined>(
     undefined
   );
@@ -82,13 +86,15 @@ export const ResultScreen = ({
   };
 
   const handleShareToComments = async () => {
-    if (sharing) {
+    if (sharing || shared) {
       return;
     }
     setSharing(true);
     try {
       const response = await postShareComment({ text: result.shareText });
       if (response.ok) {
+        setShared(true);
+        reportInteraction('share_score', 'pinned_comment');
         showToast('Posted to the comments! 🎉');
       } else {
         await copyText(result.shareText);
@@ -99,6 +105,26 @@ export const ResultScreen = ({
       showToast("Couldn't post the comment — result copied instead");
     } finally {
       setSharing(false);
+    }
+  };
+
+  const handleSubscribe = async () => {
+    if (subscribing || subscribed) {
+      return;
+    }
+    setSubscribing(true);
+    try {
+      const response = await postSubscribe();
+      if (response.ok) {
+        setSubscribed(true);
+        showToast("Subscribed! You'll be notified of each new daily post.");
+      } else {
+        showToast(response.reason ?? 'Could not subscribe — please try again.');
+      }
+    } catch {
+      showToast('Could not subscribe — please try again.');
+    } finally {
+      setSubscribing(false);
     }
   };
 
@@ -191,11 +217,25 @@ export const ResultScreen = ({
         <button
           type="button"
           onClick={() => void handleShareToComments()}
-          disabled={sharing}
-          className="w-full cursor-pointer rounded-full border-2 border-brand py-3 text-base font-bold text-brand transition hover:bg-brand-soft active:scale-[0.98] disabled:cursor-wait disabled:opacity-60 dark:hover:bg-brand-soft-dark"
+          disabled={sharing || shared}
+          className="w-full cursor-pointer rounded-full border-2 border-brand py-3 text-base font-bold text-brand transition hover:bg-brand-soft active:scale-[0.98] disabled:cursor-default disabled:opacity-60 dark:hover:bg-brand-soft-dark"
         >
-          {sharing ? 'Posting…' : '💬 Share to comments'}
+          {shared ? 'Shared to comments ✓' : sharing ? 'Posting…' : '💬 Share to comments'}
         </button>
+        {anonymous ? undefined : (
+          <button
+            type="button"
+            onClick={() => void handleSubscribe()}
+            disabled={subscribing || subscribed}
+            className="w-full cursor-pointer rounded-full border-2 border-brand py-3 text-base font-bold text-brand transition hover:bg-brand-soft active:scale-[0.98] disabled:cursor-default disabled:opacity-60 dark:hover:bg-brand-soft-dark"
+          >
+            {subscribed
+              ? 'Subscribed ✓'
+              : subscribing
+                ? 'Subscribing…'
+                : '🔔 Subscribe for daily reminders'}
+          </button>
+        )}
       </div>
 
       <p className="text-center text-xs text-gray-400">

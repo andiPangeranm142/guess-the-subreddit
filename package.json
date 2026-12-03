@@ -1,7 +1,7 @@
 {
   "private": true,
   "name": "guess-the-sub-game",
-  "version": "0.0.4",
+  "version": "0.0.5",
   "license": "BSD-3-Clause",
   "type": "module",
   "scripts": {
@@ -19,6 +19,7 @@
     "node": ">=24.0.0"
   },
   "dependencies": {
+    "@devvit/analytics": "0.15.4",
     "@devvit/start": "0.15.4",
     "@devvit/web": "0.15.4",
     "@hono/node-server": "2.1.6",

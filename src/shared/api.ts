@@ -160,6 +160,16 @@ export type ShareCommentResponse = {
   type: 'share-comment';
   ok: boolean;
   reason: string | undefined;
+  /** Id of the posted comment, when the post succeeded. */
+  commentId: string | undefined;
+  /** True when the share landed as a reply to the pinned discussion comment. */
+  pinned: boolean;
+};
+
+export type SubscribeResponse = {
+  type: 'subscribe';
+  ok: boolean;
+  reason: string | undefined;
 };
 
 export type SplashResponse = {

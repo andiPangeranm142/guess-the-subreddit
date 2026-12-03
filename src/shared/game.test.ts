@@ -191,6 +191,7 @@ test('share text contains the game number, score, and grid', () => {
   assert.match(text, /🟩🟩🟥🟩🟩/);
   assert.match(text, /4\/5 correct/);
   assert.match(text, /3-day streak/);
+  assert.match(text, /Which round tricked you the most\?/);
 });
 
 test('share text omits the streak line for a 1-day streak', () => {
@@ -202,6 +203,8 @@ test('share text omits the streak line for a 1-day streak', () => {
     streak: 1,
   });
   assert.doesNotMatch(text, /streak/);
+  // The discussion line is always present, even without a streak.
+  assert.match(text, /Which round tricked you the most\?/);
 });
 
 test('emoji grid maps correct to green and wrong to red', () => {

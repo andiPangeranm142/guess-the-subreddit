@@ -200,6 +200,7 @@ export const buildShareText = (args: {
     `🕵️ Guess the Subreddit #${args.gameNumber} — ${args.score}/${MAX_DAILY_SCORE}`,
     emojiGrid(args.grid),
     `${args.correctCount}/${QUESTIONS_PER_DAY} correct${args.streak > 1 ? ` · 🔥 ${args.streak}-day streak` : ''}`,
+    'Which round tricked you the most?',
   ];
   return lines.join('\n');
 };

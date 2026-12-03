@@ -4,6 +4,7 @@ import { createServer, getServerPort } from '@devvit/web/server';
 import { api } from './routes/api';
 import { menu } from './routes/menu';
 import { scheduler } from './routes/scheduler';
+import { telemetryRouter } from './routes/telemetry';
 import { triggers } from './routes/triggers';
 
 const app = new Hono();
@@ -14,6 +15,7 @@ internal.route('/scheduler', scheduler);
 internal.route('/triggers', triggers);
 
 app.route('/api', api);
+app.route('/api/telemetry', telemetryRouter);
 app.route('/internal', internal);
 
 serve({

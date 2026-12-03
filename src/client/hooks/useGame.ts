@@ -13,6 +13,11 @@ import {
   QUESTIONS_PER_DAY,
 } from '../../shared/game';
 import { fetchToday, submitAnswer, toErrorMessage } from '../lib/api';
+import {
+  reportGameEnd,
+  reportGameStart,
+  reportProgress,
+} from '../lib/telemetry';
 
 export type GamePhase =
   'loading' | 'playing' | 'result' | 'already-played' | 'error';
@@ -106,6 +111,8 @@ export const useGame = (): UseGame => {
     undefined
   );
   const pendingResult = useRef<GameResult | undefined>(undefined);
+  // True once this session's first answer has started a telemetry journey.
+  const startReported = useRef(false);
 
   const clearAdvanceTimer = useCallback(() => {
     if (advanceTimer.current !== undefined) {
@@ -230,6 +237,18 @@ export const useGame = (): UseGame => {
         };
         const nextResults = [...results, round];
         setResults(nextResults);
+        // Telemetry: start the journey on the first answer of the session,
+        // then report progress after every answer. Telemetry never throws,
+        // so a failed report cannot break gameplay.
+        if (!startReported.current) {
+          startReported.current = true;
+          reportGameStart();
+        }
+        reportProgress(
+          nextResults.length / QUESTIONS_PER_DAY,
+          'round_answered',
+          `round_${nextResults.length}_${response.correct ? 'correct' : 'wrong'}`
+        );
         // Anonymous players have no server-side running total (the server is
         // stateless for them), so accumulate the score locally instead.
         const runningTotal = today.anonymous
@@ -255,6 +274,12 @@ export const useGame = (): UseGame => {
               today.stats.bestStreak,
               today.gameNumber
             );
+          // End the journey with the final result (not stale state): a
+          // win is 3+ correct rounds out of 5.
+          const finishedGame = pendingResult.current;
+          if (finishedGame !== undefined) {
+            reportGameEnd(finishedGame.correctCount >= 3, finishedGame.score);
+          }
         }
         // A logged-in finish carries the post-game stats — refresh the
         // mount-time /today snapshot with them now, while the feedback is
@@ -284,6 +309,7 @@ export const useGame = (): UseGame => {
     setFeedback(undefined);
     setResult(undefined);
     pendingResult.current = undefined;
+    startReported.current = false;
     clearAdvanceTimer();
     setReloadKey((key) => key + 1);
   }, [clearAdvanceTimer]);

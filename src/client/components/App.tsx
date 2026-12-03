@@ -1,6 +1,7 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useGame } from '../hooks/useGame';
 import { formatDate } from '../lib/format';
+import { reportAppReady } from '../lib/telemetry';
 import { GameScreen } from './GameScreen';
 import { LeaderboardPanel } from './LeaderboardPanel';
 import { OnboardingModal } from './OnboardingModal';
@@ -23,6 +24,10 @@ const TABS: ReadonlyArray<{ id: Tab; label: string; icon: string }> = [
 export const App = () => {
   const game = useGame();
   const [tab, setTab] = useState<Tab>('play');
+  // Telemetry: signal app-ready once, when the app first mounts.
+  useEffect(() => {
+    reportAppReady();
+  }, []);
   // Lazily read the flag once at mount — no effect needed.
   const [showOnboarding, setShowOnboarding] = useState(() => {
     try {
