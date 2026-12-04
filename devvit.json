@@ -2,6 +2,7 @@
   "$schema": "https://developers.reddit.com/schema/config-file.v1.json",
   "name": "guess-the-sub-game",
   "permissions": {
+    "journeys": true,
     "reddit": {
       "asUser": ["SUBMIT_COMMENT", "SUBSCRIBE_TO_SUBREDDIT"]
     }

@@ -26,6 +26,8 @@ Every day at midnight UTC, the same five fictional posts go out to every player 
 
 > **A note on reminders (v0.0.6, 4 Dec 2026):** the result screen used to offer a "Subscribe for daily reminders" button. It was removed in v0.0.6 — the platform permission grant behind it is stale (live error: `permission not granted for [SUBSCRIBE_TO_SUBREDDIT]`), and re-granting it would require a full reinstall, which would wipe players' streaks. The server route stays in place but is unused; the daily post itself is the reminder.
 
+> **Journeys fix (v0.0.7, 4 Dec 2026):** journey telemetry was denied 9× in live logs because `permissions.journeys` was missing from `devvit.json` — added `"journeys": true` (no other manifest change) and installed as a version update, so streaks and Redis data survived.
+
 ## Tech
 
 - **Devvit Web** — React 19 + Tailwind CSS 4 + Vite on the client, Hono on the server, Redis for scores/streaks/stats.
