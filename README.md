@@ -24,6 +24,8 @@ Every day at midnight UTC, the same five fictional posts go out to every player 
 - **250 hand-written questions** across 105 subreddits, rotating on a 50-day no-repeat cycle — every question appears exactly once per cycle. Every post is fictional, written in each community's authentic voice — no real posts, no real usernames, no external data.
 - **Juicy feedback** — correct answers burst with a rising upvote arrow, wrong answers shake red, and a perfect game rains confetti.
 
+> **A note on reminders (v0.0.6, 4 Dec 2026):** the result screen used to offer a "Subscribe for daily reminders" button. It was removed in v0.0.6 — the platform permission grant behind it is stale (live error: `permission not granted for [SUBSCRIBE_TO_SUBREDDIT]`), and re-granting it would require a full reinstall, which would wipe players' streaks. The server route stays in place but is unused; the daily post itself is the reminder.
+
 ## Tech
 
 - **Devvit Web** — React 19 + Tailwind CSS 4 + Vite on the client, Hono on the server, Redis for scores/streaks/stats.
