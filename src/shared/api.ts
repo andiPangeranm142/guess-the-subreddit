@@ -111,6 +111,13 @@ export type AnswerResponse = {
   finished: boolean;
   result: GameResult | undefined;
   /**
+   * "Why it fits" note for this round: the bank entry's note when it has
+   * one, else the fallback line for the correct subreddit. Shown under the
+   * feedback box after every answer, so the player learns the tell even
+   * on a round they got right.
+   */
+  note: string;
+  /**
    * Post-game stats, present only when a logged-in game finishes. The
    * client shows stats from the /today snapshot taken at mount, so without
    * these the result screen would keep showing pre-game (all-zero, for a

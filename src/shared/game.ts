@@ -210,6 +210,14 @@ export const fallbackNote = (subreddit: string): string =>
   `A classic r/${subreddit} post — the tone, topic, and community in-jokes all point there.`;
 
 /**
+ * "Why it fits" note for an answered round: the bank entry's own note
+ * when it has one, else the fallback line for the correct subreddit.
+ * Single source of truth for the /answer response (and /yesterday).
+ */
+export const answerNote = (entry: BankEntry): string =>
+  entry.note ?? fallbackNote(entry.subreddit);
+
+/**
  * Refresh a /today snapshot with the post-game stats from a finished
  * /answer response. The snapshot is taken at mount, before the game is
  * played — for a first game its stats are all zeros. The result screen

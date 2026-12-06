@@ -28,6 +28,8 @@ Every day at midnight UTC, the same five fictional posts go out to every player 
 
 > **Journeys fix (v0.0.7, 4 Dec 2026):** journey telemetry was denied 9× in live logs because `permissions.journeys` was missing from `devvit.json` — added `"journeys": true` (no other manifest change) and installed as a version update, so streaks and Redis data survived.
 
+> **Answer notes + result riders (v0.0.8, 6 Dec 2026):** the "why it fits" note now shows under the feedback box after every answer (was Yesterday-only), the feedback pause is ~4.5s with a "Next round" skip, a correct answer plays a short WebAudio chime, and the countdown to tomorrow shows on the fresh result screen too.
+
 ## Tech
 
 - **Devvit Web** — React 19 + Tailwind CSS 4 + Vite on the client, Hono on the server, Redis for scores/streaks/stats.

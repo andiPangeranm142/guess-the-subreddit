@@ -31,8 +31,8 @@ import type {
 } from '../../shared/api';
 import {
   addDays,
+  answerNote,
   buildShareText,
-  fallbackNote,
   gameNumberForDate,
   getDailySet,
   QUESTIONS_PER_DAY,
@@ -301,6 +301,7 @@ api.post('/answer', async (c) => {
       finished: false,
       result: undefined,
       stats: undefined,
+      note: answerNote(entry),
     });
   }
 
@@ -337,6 +338,7 @@ api.post('/answer', async (c) => {
       finished: false,
       result: undefined,
       stats: undefined,
+      note: answerNote(entry),
     });
   }
 
@@ -423,6 +425,7 @@ api.post('/answer', async (c) => {
     // finish response must carry the post-game stats — otherwise the result
     // screen keeps showing the pre-game (all-zero, for a first game) values.
     stats: toPlayerStats(newStreak, newStats),
+    note: answerNote(entry),
   });
 });
 
@@ -527,7 +530,7 @@ api.get('/yesterday', async (c) => {
       subreddit: entry.subreddit,
       options: [...entry.options],
       difficulty: entry.difficulty,
-      note: entry.note ?? fallbackNote(entry.subreddit),
+      note: answerNote(entry),
     })),
   });
 });

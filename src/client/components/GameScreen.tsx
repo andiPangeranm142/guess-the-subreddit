@@ -179,6 +179,12 @@ export const GameScreen = ({
               </p>
             </div>
           )}
+          <p className="mt-2 text-left text-sm leading-relaxed text-gray-600 dark:text-gray-300">
+            <span className="font-bold text-ink dark:text-white">
+              Why it fits:{' '}
+            </span>
+            {feedback.note}
+          </p>
           <button
             type="button"
             onClick={onNext}

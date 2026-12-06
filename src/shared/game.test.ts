@@ -15,6 +15,7 @@
 import { register } from 'node:module';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import type {
   BankEntry,
   Difficulty,
@@ -26,6 +27,7 @@ register('./test-loader.ts', import.meta.url);
 
 const {
   addDays,
+  answerNote,
   applyFinishedStats,
   buildShareText,
   emojiGrid,
@@ -225,6 +227,47 @@ test('client questions strip the answer', () => {
 
 test('fallback note names the subreddit', () => {
   assert.match(fallbackNote('AmItheAsshole'), /r\/AmItheAsshole/);
+});
+
+test('answer note: the bank note wins, else the fallback names the subreddit', () => {
+  const noted: BankEntry = {
+    id: 'q121',
+    title: 'TIFU by trying to impress my date with a homemade pasta sauce',
+    body: undefined,
+    subreddit: 'tifu',
+    options: ['tifu', 'AmItheAsshole', 'Cooking', 'dating'],
+    difficulty: 'easy',
+    category: 'test',
+    note: 'The "TIFU by..." title format is r/tifu\'s signature.',
+  };
+  assert.equal(
+    answerNote(noted),
+    'The "TIFU by..." title format is r/tifu\'s signature.'
+  );
+  const plain: BankEntry = { ...noted, id: 'q-plain', note: undefined };
+  assert.equal(answerNote(plain), fallbackNote('tifu'));
+  assert.match(answerNote(plain), /r\/tifu/);
+});
+
+test('answer note: every real bank entry resolves a non-empty note', () => {
+  const bank = JSON.parse(
+    readFileSync(
+      new URL('../server/data/question-bank.json', import.meta.url),
+      'utf8'
+    )
+  ) as BankEntry[];
+  assert.equal(bank.length, 250);
+  const noted = bank.filter((entry) => entry.note !== undefined);
+  assert.equal(noted.length, 130);
+  for (const entry of bank) {
+    const note = answerNote(entry);
+    assert.equal(typeof note, 'string');
+    assert.ok(note.length > 0, `${entry.id} resolved an empty note`);
+  }
+  // Spot check the documented example: q121 carries its own note.
+  const q121 = bank.find((entry) => entry.id === 'q121');
+  assert.ok(q121);
+  assert.match(q121.note ?? '', /TIFU by/);
 });
 
 test('date helpers handle month boundaries and UTC formatting', () => {

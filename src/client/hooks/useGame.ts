@@ -13,6 +13,7 @@ import {
   QUESTIONS_PER_DAY,
 } from '../../shared/game';
 import { fetchToday, submitAnswer, toErrorMessage } from '../lib/api';
+import { playCorrectChime } from '../lib/sound';
 import {
   reportGameEnd,
   reportGameStart,
@@ -27,10 +28,17 @@ export type FeedbackState = {
   correct: boolean;
   correctAnswer: string;
   points: number;
+  /** "Why it fits" note for this round, from the /answer response. */
+  note: string;
 };
 
-/** Milliseconds the feedback stays on screen before auto-advancing. */
-const FEEDBACK_MS = 1200;
+/**
+ * Milliseconds the feedback stays on screen before auto-advancing.
+ * Long enough to read the "why it fits" note (~4.5s); the "Next round"
+ * button already lets impatient players skip, so this is a maximum wait,
+ * not a forced one.
+ */
+const FEEDBACK_MS = 4500;
 
 export type UseGame = {
   phase: GamePhase;
@@ -260,7 +268,13 @@ export const useGame = (): UseGame => {
           correct: response.correct,
           correctAnswer: response.correctAnswer,
           points: response.points,
+          note: response.note,
         });
+        // Chime on a correct answer. Called from the answer tap's gesture
+        // chain, so the AudioContext may start; failures are swallowed.
+        if (response.correct) {
+          playCorrectChime();
+        }
         // The server finishes logged-in games. Anonymous games finish locally
         // once all rounds are answered — the server cannot track their
         // progress, so it never returns finished:true for them.

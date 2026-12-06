@@ -244,7 +244,14 @@ export const ResultScreen = ({
             </button>
           </div>
         </div>
-      ) : undefined}
+      ) : (
+        <div className="rounded-2xl border border-gray-200 bg-white px-4 py-4 dark:border-gray-700 dark:bg-night-card">
+          <Countdown />
+          <p className="mt-2 text-center text-sm text-gray-500 dark:text-gray-400">
+            Come back tomorrow for five fresh rounds.
+          </p>
+        </div>
+      )}
 
       <section className="rounded-2xl border border-gray-200 bg-white p-4 dark:border-gray-700 dark:bg-night-card">
         <div className="flex items-center justify-between">
